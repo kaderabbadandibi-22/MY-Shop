@@ -1,7 +1,7 @@
 // My Shop · Seuls les fichiers publics de cette installation sont conservés.
 const scope = self.registration.scope
 const prefix = 'my-shop:' + scope + ':'
-const cacheName = prefix + 'newrepo-1'
+const cacheName = prefix + 'shop-pro-03'
 const assets = ['index.html','config.js?installation=1','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon.png'].map(path=>new URL(path,scope).href)
 self.addEventListener('install', event => event.waitUntil((async()=>{
  const cache = await caches.open(cacheName)
@@ -32,7 +32,11 @@ self.addEventListener('fetch',event=>{
   return
  }
  if(url===assets[1]||url===new URL('config.js',scope).href){
-  event.respondWith(fetch(event.request,{cache:'no-store'}))
+  event.respondWith((async()=>{
+   const c=await caches.open(cacheName)
+   try{const r=await fetch(event.request,{cache:'no-store'});if(r.ok)await c.put(assets[1],r.clone());return r}
+   catch{return (await c.match(assets[1]))||Response.error()}
+  })())
   return
  }
  if(!assets.includes(url))return
